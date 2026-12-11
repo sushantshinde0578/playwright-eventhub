@@ -20,10 +20,25 @@ export interface WorkerSlot {
   readonly shardIndex: number;
 }
 
-export function workerCredentials(base: Credentials, slot: WorkerSlot): Credentials {
+/**
+ * Plus-alias of the base account: me@example.com + "x" → me+x@example.com.
+ * The suite never writes to the base account itself — it may be a person's real one.
+ */
+export function aliasCredentials(base: Credentials, alias: string): Credentials {
   const [local, domain] = base.email.split('@');
-  const alias = `${env.ACCOUNT_NAMESPACE}s${slot.shardIndex}w${slot.parallelIndex}`;
   return { email: `${local}+${alias}@${domain}`, password: base.password };
+}
+
+export function workerCredentials(base: Credentials, slot: WorkerSlot): Credentials {
+  return aliasCredentials(
+    base,
+    `${env.ACCOUNT_NAMESPACE}s${slot.shardIndex}w${slot.parallelIndex}`,
+  );
+}
+
+/** A second, separate account used as "another user" in cross-account tests. */
+export function ownerCredentials(base: Credentials): Credentials {
+  return aliasCredentials(base, `${env.ACCOUNT_NAMESPACE}owner`);
 }
 
 export function storageStatePath(slot: WorkerSlot): string {

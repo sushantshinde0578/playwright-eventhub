@@ -3,8 +3,9 @@ import { anEvent, buildBooking } from '@/data';
 import { expect, test } from '@/fixtures';
 import { errorResponseSchema, type Event } from '@/schemas';
 import { ApiClient, createApiContext, EventService } from '@/api';
+import { ownerCredentials } from '@/auth/accounts';
 import { ROLES } from '@/auth/roles';
-import { loginOrExplain } from '@/auth/session';
+import { ensureAccount } from '@/auth/session';
 
 const PROTECTED_ENDPOINTS = [
   { method: 'GET', path: 'auth/me' },
@@ -40,13 +41,13 @@ test.describe('API authorization', { tag: [TAGS.api, TAGS.security, TAGS.regress
   test.describe('cross-account isolation', () => {
     /**
      * EventHub enforces ownership by hiding resources (404) rather than 403, so a
-     * caller cannot even confirm that an id exists. The owner is the base USER_EMAIL
-     * account; the caller is this worker's separate sandbox account.
+     * caller cannot even confirm that an id exists. The owner is a dedicated alias
+     * account (never the real USER_EMAIL account); the caller is this worker's sandbox.
      */
     const isolationTest = test.extend<{ foreignEvent: Event; ownerEvents: EventService }>({
       ownerEvents: async ({}, use) => {
         const context = await createApiContext();
-        const token = await loginOrExplain(context, ROLES.user());
+        const token = await ensureAccount(context, ownerCredentials(ROLES.user()));
         await use(new EventService(new ApiClient(context, token)));
         await context.dispose();
       },

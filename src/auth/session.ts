@@ -14,9 +14,23 @@ export async function ensureAccount(request: APIRequestContext, credentials: Cre
   } catch (error) {
     // The API answers 400 "Invalid email or password" for unknown accounts (the spec says 404).
     if (!(error instanceof ApiError) || ![400, 404].includes(error.response.status)) throw error;
-    log.info(`Registering worker account ${credentials.email}`);
-    return (await auth.register(credentials)).body.token;
+    log.info(`Registering account ${credentials.email}`);
+    try {
+      return (await auth.register(credentials)).body.token;
+    } catch (registerError) {
+      // Another worker registered the same account in the meantime: just log in.
+      if (!isAlreadyRegistered(registerError)) throw registerError;
+      return (await auth.login(credentials)).body.token;
+    }
   }
+}
+
+function isAlreadyRegistered(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.response.status === 400 &&
+    JSON.stringify(error.response.body).includes('already registered')
+  );
 }
 
 export async function loginOrExplain(request: APIRequestContext, credentials: Credentials) {

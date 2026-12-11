@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.auth/
+test-results/
+reports/
+blob-report/
+all-blob-reports/
+playwright-report/
+playwright/.cache/
+.playwright-mcp/
+*.log
+.DS_Store

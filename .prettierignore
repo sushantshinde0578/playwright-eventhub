@@ -1,0 +1,8 @@
+node_modules
+package-lock.json
+reports
+test-results
+blob-report
+all-blob-reports
+.auth
+tests/**/__screenshots__

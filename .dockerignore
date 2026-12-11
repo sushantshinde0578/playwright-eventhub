@@ -1,0 +1,10 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+.auth
+reports
+test-results
+blob-report
+all-blob-reports

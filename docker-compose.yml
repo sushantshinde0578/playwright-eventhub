@@ -1,0 +1,19 @@
+services:
+  tests:
+    build: .
+    image: eventhub-playwright:local
+    env_file: .env
+    environment:
+      ACCOUNT_NAMESPACE: docker
+    init: true
+    ipc: host # Chromium needs shared memory
+    volumes:
+      - ./reports:/app/reports
+      - ./test-results:/app/test-results
+
+  # Regenerate Linux visual baselines and write them back into the repo.
+  update-snapshots:
+    extends: tests
+    volumes:
+      - ./tests/__screenshots__:/app/tests/__screenshots__
+    command: ['--project=chromium', '--grep', '@visual', '--update-snapshots']

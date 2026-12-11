@@ -41,11 +41,17 @@ test.describe('Refund eligibility', { tag: [TAGS.regression] }, () => {
   }) => {
     const { booking } = await testData.createEventWithBooking(undefined, { quantity: 1 });
     await bookingDetailPage.openFor(booking.id);
+    // Freeze time so only runFor() advances it; real time spent between the click
+    // and runFor() would otherwise count toward the 4 s timer on slower engines.
+    await page.clock.pauseAt(Date.now() + 1_000);
 
     await bookingDetailPage.checkRefundEligibility();
-    await page.clock.runFor(APP_RULES.refundCheckDelayMs - 500);
+    await page.clock.runFor(APP_RULES.refundCheckDelayMs - 1);
 
     await expect(bookingDetailPage.refundSpinner).toBeVisible();
     await expect(bookingDetailPage.refundResult).toBeHidden();
+
+    await page.clock.runFor(1);
+    await expect(bookingDetailPage.refundResult).toContainText('Eligible for refund.');
   });
 });

@@ -20,9 +20,12 @@ export class NavBar extends BaseComponent {
     return this.root.getByRole('link', { name, exact: true });
   }
 
-  /** The signed-in user's email as rendered in the bar. */
+  /**
+   * The signed-in user's email. It is rendered twice (desktop bar + mobile menu)
+   * with only one shown per viewport, so scope to the visible copy.
+   */
   userEmail(email: string) {
-    return this.root.getByText(email, { exact: true });
+    return this.root.getByText(email, { exact: true }).filter({ visible: true });
   }
 
   /** Opens the mobile menu when the bar is collapsed; no-op on desktop. */
